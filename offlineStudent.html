@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - EduLearn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4A90E2; --secondary-color: #50E3C2; --background-color: #F4F7FC; --sidebar-bg: #FFFFFF;
+            --card-bg: #FFFFFF; --text-color: #4A4A4A; --text-light: #9B9B9B; --border-color: #EAEAEA;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08); --border-radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--background-color); color: var(--text-color); display: flex; }
+        .dashboard-container { display: flex; width: 100%; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 24px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar .logo { font-size: 24px; font-weight: 700; color: var(--primary-color); margin-bottom: 40px; }
+        .sidebar nav ul { list-style: none; }
+        .sidebar nav ul li a { display: flex; align-items: center; padding: 14px; text-decoration: none; color: var(--text-light); font-weight: 500; border-radius: 8px; margin-bottom: 8px; transition: all 0.3s ease; }
+        .sidebar nav ul li a i { margin-right: 12px; width: 20px; text-align: center; }
+        .sidebar nav ul li a.active, .sidebar nav ul li a:hover { background-color: #E9F2FF; color: var(--primary-color); }
+        .main-content { flex-grow: 1; padding: 24px 32px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+        .user-initials-circle { background-color: var(--secondary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; }
+        .content-page { display: block; }
+        .btn { background-color: var(--primary-color); color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        
+        /* Styles for Content Display */
+        .filter-container { display: flex; gap: 16px; margin-bottom: 24px; background-color: var(--card-bg); padding: 16px; border-radius: var(--border-radius); box-shadow: var(--shadow); }
+        .filter-container select { padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); flex-grow: 1; }
+        
+        #content-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+        .content-card { background-color: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+        .content-card-header { padding: 16px; border-bottom: 1px solid var(--border-color); }
+        .content-card-header h3 { margin: 0; font-size: 18px; }
+        .content-card-header p { margin: 4px 0 0; color: var(--text-light); text-transform: capitalize; font-size: 14px; }
+        .content-card-body { padding: 16px; flex-grow: 1; }
+        .content-card-body .text-content { white-space: pre-wrap; background-color: #f9f9f9; padding: 12px; border-radius: 6px; }
+        .content-card-footer { padding: 16px; background-color: #fafbfd; }
+        .download-btn { display: block; width: 100%; text-align: center; background-color: #27AE60; color: white; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: 600; transition: background-color 0.3s ease; }
+        .download-btn:hover { background-color: #219150; }
+        .download-btn i { margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo"><i class="fa-solid fa-user-graduate"></i> EduLearn</div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active"><i class="fa-solid fa-box-archive"></i> Offline Content</a></li>
+                    <li><a href="#"><i class="fa-solid fa-user"></i> My Profile</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h1>Student Portal</h1>
+                <div class="user-profile">
+                    <span id="user-fullname">Student</span>
+                    <span class="user-initials-circle" id="user-initials">S</span>
+                </div>
+            </header>
+
+            <div id="offline-content-page" class="content-page">
+                <h2>Available Offline Content</h2>
+                <div class="filter-container">
+                    <select id="grade-filter">
+                        <option value="">All Grades</option>
+                        <script>for(let i=1;i<=10;i++) document.write(`<option value="grade-${i}">Grade ${i}</option>`);</script>
+                    </select>
+                    <select id="subject-filter">
+                        <option value="">All Subjects</option>
+                        <option value="mathematics">Mathematics</option>
+                        <option value="science">Science</option>
+                        <option value="english">English</option>
+                        <option value="geography">Geography</option>
+                    </select>
+                    <button id="filter-btn" class="btn">Filter</button>
+                </div>
+                <div id="content-list">
+                    </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        // --- Firebase Setup ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, query, where, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // IMPORTANT: Use the same firebaseConfig from your faculty page
+        const firebaseConfig = { apiKey: "AIzaSyDYlHMIuGnJ5Dn_JUUyYosynaAD-DJDlY0", authDomain: "edulearn-1117c.firebaseapp.com", projectId: "edulearn-1117c", storageBucket: "edulearn-1117c.appspot.com", messagingSenderId: "733611532910", appId: "1:733611532910:web:1ea2bf876bd63c3c4f3c7f", measurementId: "G-PKJ1ZR356C" };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- Authentication Check ---
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in. You can optionally check for a 'student' role here if you have one.
+                console.log("Student authenticated:", user.email);
+                const name = user.displayName || user.email;
+                document.getElementById('user-fullname').textContent = name;
+                document.getElementById('user-initials').textContent = (name[0] || 'S').toUpperCase();
+                fetchContent(); // Fetch content once the user is logged in
+            } else {
+                // No user is signed in. Redirect to the student login page.
+                // window.location.href = 'auth-student-login.html'; 
+            }
+        });
+
+        const gradeFilter = document.getElementById('grade-filter');
+        const subjectFilter = document.getElementById('subject-filter');
+        const filterBtn = document.getElementById('filter-btn');
+        const contentList = document.getElementById('content-list');
+
+        filterBtn.addEventListener('click', () => {
+            fetchContent(gradeFilter.value, subjectFilter.value);
+        });
+
+        // --- Fetch and Display Content ---
+        async function fetchContent(grade = '', subject = '') {
+            contentList.innerHTML = '<p>Loading content...</p>';
+            try {
+                // Start with the base query to get all content, ordered by newest first
+                let contentQuery = query(collection(db, "content"), orderBy("createdAt", "desc"));
+                
+                // Dynamically add filters if they are selected
+                const constraints = [];
+                if (grade) {
+                    constraints.push(where("grade", "==", grade));
+                }
+                if (subject) {
+                    constraints.push(where("subject", "==", subject));
+                }
+
+                if (constraints.length > 0) {
+                     contentQuery = query(collection(db, "content"), ...constraints, orderBy("createdAt", "desc"));
+                }
+                
+                const querySnapshot = await getDocs(contentQuery);
+
+                if (querySnapshot.empty) {
+                    contentList.innerHTML = '<p>No content found for the selected filters.</p>';
+                    return;
+                }
+
+                contentList.innerHTML = ''; // Clear loading message
+                querySnapshot.forEach(doc => {
+                    const item = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'content-card';
+
+                    let cardBody = '';
+                    let cardFooter = '';
+
+                    // If it's a file, create a download button
+                    if (item.type !== 'text' && item.url) {
+                         cardFooter = `
+                            <div class="content-card-footer">
+                                <a href="${item.url}" target="_blank" class="download-btn">
+                                    <i class="fa-solid fa-download"></i> Download ${item.type}
+                                </a>
+                            </div>`;
+                    } else {
+                        // If it's text, display the content directly
+                         cardBody = `<div class="content-card-body"><div class="text-content">${item.textContent}</div></div>`;
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="content-card-header">
+                            <h3>${item.title}</h3>
+                            <p>${item.grade.replace('-', ' ')} - ${item.subject}</p>
+                        </div>
+                        ${cardBody}
+                        ${cardFooter}
+                    `;
+                    contentList.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Error fetching content:", error);
+                contentList.innerHTML = `<p style="color: red;">Could not load content. If you are using filters, you may need to create a database index. See console for details.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

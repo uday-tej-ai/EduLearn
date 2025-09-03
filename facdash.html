@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - EduLearn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4A90E2; --secondary-color: #50E3C2; --background-color: #F4F7FC; --sidebar-bg: #FFFFFF;
+            --card-bg: #FFFFFF; --text-color: #4A4A4A; --text-light: #9B9B9B; --border-color: #EAEAEA;
+            --orange-accent: #F5A623; --purple-accent: #9013FE; --green-accent: #27AE60; --red-accent: #D0021B;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08); --border-radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--background-color); color: var(--text-color); display: flex; }
+        .dashboard-container { display: flex; width: 100%; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 24px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.3s ease-in-out, padding 0.3s ease-in-out; }
+        .sidebar.collapsed { width: 0; padding-left: 0; padding-right: 0; overflow: hidden; }
+        .sidebar .logo { font-size: 24px; font-weight: 700; color: var(--primary-color); margin-bottom: 40px; }
+        .sidebar .logo i { margin-right: 8px; }
+        .sidebar nav ul { list-style: none; }
+        .sidebar nav ul li a { display: flex; align-items: center; padding: 14px; text-decoration: none; color: var(--text-light); font-weight: 500; border-radius: 8px; margin-bottom: 8px; transition: all 0.3s ease; white-space: nowrap; }
+        .sidebar nav ul li a i { margin-right: 12px; width: 20px; text-align: center; }
+        .sidebar nav ul li a.active, .sidebar nav ul li a:hover { background-color: #E9F2FF; color: var(--primary-color); }
+        .main-content { flex-grow: 1; padding: 24px 32px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        #sidebar-toggle-btn { font-size: 22px; background: none; border: none; color: var(--text-light); cursor: pointer; padding: 8px; }
+        .header h1 { flex-grow: 1; text-align: center; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .user-profile { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+        .user-initials-circle { background-color: var(--primary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; }
+        .content-page { display: none; }
+        .content-page.active { display: block; }
+        .card { background-color: var(--card-bg); padding: 24px; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 24px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; }
+        input[type="text"], input[type="file"], select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 15px; }
+        textarea { resize: vertical; min-height: 150px; }
+        .btn { background-color: var(--primary-color); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background-color 0.3s ease; }
+        .btn-logout { background-color: var(--red-accent); }
+        #upload-progress-container { display: none; margin-top: 20px; }
+        #upload-progress-bar { width: 100%; height: 10px; background-color: var(--border-color); border-radius: 5px; overflow: hidden; }
+        #upload-progress { width: 0%; height: 100%; background-color: var(--green-accent); transition: width 0.3s; }
+        #upload-status { margin-top: 8px; font-size: 14px; color: var(--text-light); }
+        
+        /* --- CSS MODIFICATIONS FOR MY UPLOADS SECTION --- */
+        #my-uploads-list .upload-item { 
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 15px; 
+            border-bottom: 1px solid var(--border-color); 
+        }
+        #my-uploads-list .upload-item:last-child { border-bottom: none; }
+        .upload-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .upload-item-content {
+            background-color: #f9f9f9;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-top: 15px;
+            color: #333;
+        }
+        .view-content-link {
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+            text-decoration: none;
+            padding: 8px 12px;
+            border: 1px solid var(--primary-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .view-content-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .view-content-link i { margin-left: 5px; }
+
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduLearn Faculty</div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" data-target="upload-content"><i class="fa-solid fa-upload"></i> Upload Content</a></li>
+                    <li><a href="#" data-target="my-uploads-content"><i class="fa-solid fa-list-check"></i> My Uploads</a></li>
+                    <li><a href="#" data-target="attendance-content"><i class="fa-solid fa-user-check"></i> Attendance</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <button id="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+                <h1>Faculty Portal</h1>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <span class="user-initials-circle" id="user-initials"></span>
+                        <span id="user-fullname"></span>
+                    </div>
+                    <button class="btn btn-logout" id="logout-btn">Log Out</button>
+                </div>
+            </header>
+
+            <div id="upload-content" class="content-page active">
+                <div class="card">
+                    <h2>Upload New Material</h2>
+                    <form id="upload-form">
+                        <div class="form-group"><label for="title">Content Title</label><input type="text" id="title" required></div>
+                        <div class="form-group"><label for="grade">Grade Level</label><select id="grade" required><option value="" disabled selected>Select Grade</option><script>for(let i=1;i<=10;i++) document.write(`<option value="grade-${i}">Grade ${i}</option>`);</script></select></div>
+                        <div class="form-group"><label for="subject">Subject</label><select id="subject" required><option value="" disabled selected>Select Subject</option><option value="mathematics">Mathematics</option><option value="science">Science</option><option value="english">English</option><option value="geography">Geography</option></select></div>
+                        <div class="form-group">
+                            <label for="type">Content Type</label>
+                            <select id="type" required>
+                                <option value="text">Text Document</option>
+                                <option value="pdf">PDF Document</option>
+                                <option value="video">Video</option>
+                                <option value="image">Image</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="text-input-group"><label for="textContent">Text Content</label><textarea id="textContent"></textarea></div>
+                        <div class="form-group" id="file-input-group" style="display: none;">
+                            <label for="fileInput">Upload File</label>
+                            <input type="file" id="fileInput">
+                        </div>
+                        <button type="submit" class="btn" id="upload-btn">Upload</button>
+                    </form>
+                    <div id="upload-progress-container"><div id="upload-progress-bar"><div id="upload-progress"></div></div><p id="upload-status"></p></div>
+                    <div id="upload-message" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+
+            <div id="my-uploads-content" class="content-page">
+                <div class="card">
+                    <h2>My Uploaded Content</h2>
+                    <div id="my-uploads-list"></div>
+                </div>
+            </div>
+
+            <div id="attendance-content" class="content-page">
+                <div class="card">
+                    <h2>Student Attendance</h2>
+                    <p>The attendance tracking system will be available here soon.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        // --- Firebase Setup ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, addDoc, query, where, getDocs, serverTimestamp, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDYlHMIuGnJ5Dn_JUUyYosynaAD-DJDlY0", authDomain: "edulearn-1117c.firebaseapp.com", projectId: "edulearn-1117c", storageBucket: "edulearn-1117c.appspot.com", messagingSenderId: "733611532910", appId: "1:733611532910:web:1ea2bf876bd63c3c4f3c7f", measurementId: "G-PKJ1ZR356C" };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        let currentFacultyId = null;
+
+        // --- Authentication and UI Initialization ---
+        function initializeDashboard() {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    const userDocRef = doc(db, "users", user.uid);
+                    try {
+                        const docSnap = await getDoc(userDocRef);
+                        if (docSnap.exists() && docSnap.data().role === 'faculty') {
+                            currentFacultyId = user.uid;
+                            updateUserInfo(user);
+                        } else {
+                            await signOut(auth);
+                            window.location.href = 'auth-faculty-login.html';
+                        }
+                    } catch (error) {
+                        console.error("Error checking user role:", error);
+                        await signOut(auth);
+                        window.location.href = 'auth-faculty-login.html';
+                    }
+                } else {
+                    window.location.href = 'auth-faculty-login.html';
+                }
+            });
+            
+            document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+            document.getElementById('sidebar-toggle-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('collapsed'));
+            document.getElementById('upload-form').addEventListener('submit', handleUpload);
+            document.getElementById('type').addEventListener('change', toggleUploadInputs);
+            
+            const navLinks = document.querySelectorAll('.sidebar nav a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', e => switchPage(e, navLinks));
+            });
+        }
+        
+        function updateUserInfo(user) {
+            const d = user.displayName;
+            if (d) {
+                document.getElementById('user-fullname').textContent = d;
+                const p = d.split(' ');
+                const initials = ((p[0] ? p[0][0] : '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+                document.getElementById('user-initials').textContent = initials;
+            } else {
+                document.getElementById('user-fullname').textContent = user.email;
+                document.getElementById('user-initials').textContent = user.email ? user.email[0].toUpperCase() : 'F';
+            }
+        }
+        
+        function switchPage(event, navLinks) {
+            event.preventDefault();
+            const targetLink = event.currentTarget;
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelectorAll('.content-page').forEach(p => p.classList.remove('active'));
+            targetLink.classList.add('active');
+            document.getElementById(targetLink.dataset.target).classList.add('active');
+            if (targetLink.dataset.target === 'my-uploads-content') {
+                fetchMyUploads();
+            }
+        }
+        
+        function toggleUploadInputs() {
+            const type = document.getElementById('type').value;
+            document.getElementById('text-input-group').style.display = type === 'text' ? 'block' : 'none';
+            document.getElementById('file-input-group').style.display = type !== 'text' ? 'block' : 'none';
+        }
+
+        function showMessage(msg, type, elementId) {
+            const messageEl = document.getElementById(elementId);
+            messageEl.textContent = msg;
+            messageEl.style.color = type === 'success' ? 'green' : 'red';
+            setTimeout(() => messageEl.textContent = '', 4000);
+        }
+
+        async function handleUpload(e) {
+            e.preventDefault();
+            const uploadBtn = document.getElementById('upload-btn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading...';
+            
+            const title = document.getElementById('title').value;
+            const grade = document.getElementById('grade').value;
+            const subject = document.getElementById('subject').value;
+            const type = document.getElementById('type').value;
+
+            try {
+                if (type === 'text') {
+                    const textContent = document.getElementById('textContent').value;
+                    if (!textContent.trim()) throw new Error("Text content cannot be empty.");
+                    await addDoc(collection(db, "content"), { title, grade, subject, type, textContent, uploaderId: currentFacultyId, createdAt: serverTimestamp() });
+                    showMessage('Text content uploaded successfully!', 'success', 'upload-message');
+                } else {
+                    const file = document.getElementById('fileInput').files[0];
+                    if (!file) throw new Error("No file selected.");
+                    
+                    const storageRef = ref(storage, `content/${grade}/${subject}/${Date.now()}_${file.name}`);
+                    const uploadTask = uploadBytesResumable(storageRef, file);
+                    const progressContainer = document.getElementById('upload-progress-container');
+                    const progressBar = document.getElementById('upload-progress');
+                    const progressStatus = document.getElementById('upload-status');
+                    progressContainer.style.display = 'block';
+
+                    uploadTask.on('state_changed', 
+                        (snapshot) => {
+                            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                            progressBar.style.width = progress + '%';
+                            progressStatus.textContent = `Upload is ${Math.round(progress)}% done`;
+                        }, 
+                        (error) => {
+                            console.error("Upload failed:", error);
+                            throw new Error(`File upload failed. Please check console for details.`);
+                        }, 
+                        async () => {
+                            const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                            await addDoc(collection(db, "content"), { title, grade, subject, type, url: downloadURL, uploaderId: currentFacultyId, createdAt: serverTimestamp() });
+                            showMessage('File uploaded successfully!', 'success', 'upload-message');
+                            setTimeout(() => { progressContainer.style.display = 'none'; }, 1500);
+                        }
+                    );
+                }
+            } catch (error) { 
+                showMessage(`Error: ${error.message}`, 'error', 'upload-message');
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload';
+                document.getElementById('upload-form').reset();
+                toggleUploadInputs();
+            }
+        }
+        
+        // --- JAVASCRIPT MODIFICATIONS FOR MY UPLOADS SECTION ---
+        async function fetchMyUploads() {
+            const listEl = document.getElementById('my-uploads-list');
+            listEl.innerHTML = 'Loading...';
+            if (!currentFacultyId) {
+                listEl.innerHTML = '<p style="color: red;">Error: Could not identify faculty user.</p>';
+                return;
+            }
+            try {
+                // Query content for the current user, ordered by most recent
+                const q = query(collection(db, "content"), where("uploaderId", "==", currentFacultyId), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+                
+                if (querySnapshot.empty) {
+                    listEl.innerHTML = '<p>You have not uploaded any content yet.</p>';
+                } else {
+                    listEl.innerHTML = ''; // Clear the loading message
+                    querySnapshot.forEach(doc => {
+                        const item = doc.data();
+                        const itemEl = document.createElement('div');
+                        itemEl.className = 'upload-item';
+                        
+                        const uploadDate = item.createdAt ? new Date(item.createdAt.seconds * 1000).toLocaleDateString() : 'Date not available';
+                        
+                        // Create the content details based on type
+                        let contentDetailHtml = '';
+                        if (item.type === 'text' && item.textContent) {
+                            // Display the text content directly in a styled box
+                            const escapedText = item.textContent.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                            contentDetailHtml = `<div class="upload-item-content">${escapedText}</div>`;
+                        } else if (item.url) {
+                            // Display a link for file-based content (pdf, video, image)
+                            contentDetailHtml = `
+                                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="view-content-link">
+                                    View Uploaded File <i class="fa-solid fa-external-link-alt"></i>
+                                </a>`;
+                        }
+
+                        // Combine the header and content details into the final element
+                        itemEl.innerHTML = `
+                            <div class="upload-item-header">
+                                <div>
+                                    <strong>${item.title}</strong><br>
+                                    <small style="text-transform:capitalize;">${item.grade.replace('-', ' ')} - ${item.subject} - ${item.type}</small>
+                                </div>
+                                <span>${uploadDate}</span>
+                            </div>
+                            ${contentDetailHtml}
+                        `;
+                        listEl.appendChild(itemEl);
+                    });
+                }
+            } catch (error) {
+                console.error("Error fetching uploads:", error);
+                listEl.innerHTML = `<p style="color: red;">Could not fetch uploads. Please check your Firestore rules.</p>`;
+            }
+        }
+
+        // Initialize the application once the DOM is ready
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+    </script>
+</body>
+</html>

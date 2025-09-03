@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Sign Up - EduLearn</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F9FAFB; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .auth-container { background: #FFFFFF; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 40px; width: 100%; max-width: 400px; }
+        .logo-section { text-align: center; margin-bottom: 32px; }
+        .logo { font-size: 28px; font-weight: 700; color: #4A90E2; margin-bottom: 8px; }
+        .logo i { margin-right: 8px; }
+        .subtitle { color: #6B7280; font-size: 16px; }
+        .welcome-back { text-align: center; margin-bottom: 32px; }
+        .welcome-back h2 { color: #1F2937; font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+        .form-group { margin-bottom: 24px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #1F2937; font-size: 14px; }
+        .required { color: #EF4444; }
+        input { width: 100%; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 16px; transition: all 0.2s; background: #FFFFFF; }
+        input:focus { outline: none; border-color: #4F83F8; box-shadow: 0 0 0 3px rgba(79, 131, 248, 0.1); }
+        .btn-primary { width: 100%; background: #4F83F8; color: white; border: none; padding: 14px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 8px; text-decoration: none; display: inline-block; text-align: center; }
+        .btn-primary:hover { background: #3B71F3; transform: translateY(-1px); }
+        .btn-primary:disabled { background: #9CA3AF; cursor: not-allowed; transform: none; }
+        .auth-footer { text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid #E5E7EB; }
+        .auth-footer a { color: #4F83F8; text-decoration: none; font-weight: 500; }
+        .auth-footer a:hover { text-decoration: underline; }
+        .error-message { color: #EF4444; font-size: 14px; margin-top: 4px; display: none; }
+        .success-message { background: #D1FAE5; color: #065F46; padding: 12px 16px; border-radius: 8px; margin-bottom: 24px; display: none; }
+        .loading { display: inline-block; width: 16px; height: 16px; border: 2px solid #ffffff; border-radius: 50%; border-top-color: transparent; animation: spin 1s linear infinite; margin-right: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo-section">
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduLearn</div>
+            <p class="subtitle">Faculty Registration</p>
+        </div>
+        <div class="welcome-back">
+            <h2>Create a Faculty Account</h2>
+        </div>
+        <div id="message" style="margin-top: 15px; text-align: center; padding: 10px; border-radius: 6px; font-weight: 500; display: none;"></div>
+        <form id="facultySignupForm">
+             <div class="form-group"><label for="fullName">Full Name <span class="required">*</span></label><input type="text" id="fullName" required placeholder="Enter your full name"></div>
+             <div class="form-group"><label for="email">Email <span class="required">*</span></label><input type="email" id="email" required placeholder="Enter your email"></div>
+             <div class="form-group"><label for="password">Password <span class="required">*</span></label><input type="password" id="password" required placeholder="Create a password (min. 6 characters)"></div>
+             <div class="form-group"><label for="inviteCode">Invite Code <span class="required">*</span></label><input type="password" id="inviteCode" required placeholder="Enter your faculty invite code"></div>
+             <button type="submit" class="btn-primary" id="submit-button">Create Account</button>
+        </form>
+        <div class="auth-footer">
+            <p>Already have a faculty account? <a href="auth-faculty-login.html">Sign in here</a></p>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDYlHMIuGnJ5Dn_JUUyYosynaAD-DJDlY0", authDomain: "edulearn-1117c.firebaseapp.com", projectId: "edulearn-1117c", storageBucket: "edulearn-1117c.appspot.com", messagingSenderId: "733611532910", appId: "1:733611532910:web:1ea2bf876bd63c3c4f3c7f", measurementId: "G-PKJ1ZR356C" };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const signupForm = document.getElementById('facultySignupForm');
+        const submitButton = document.getElementById('submit-button');
+        const messageDiv = document.getElementById('message');
+        const SECRET_INVITE_CODE = "TUTOR2025"; // Your secret code
+
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const inviteCode = document.getElementById('inviteCode').value;
+
+            hideMessage();
+
+            if (inviteCode !== SECRET_INVITE_CODE) {
+                showMessage("Invalid Invite Code.", 'error');
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="loading"></span>Creating Account...';
+            
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                await updateProfile(user, { displayName: fullName });
+                
+                const userDocRef = doc(db, "users", user.uid);
+                await setDoc(userDocRef, {
+                    fullName: fullName,
+                    email: user.email,
+                    role: 'faculty', // Assign the faculty role
+                    createdAt: new Date()
+                });
+                
+                // MODIFIED: Success message and redirect
+                showMessage('Account created successfully! Redirecting to dashboard...', 'success');
+                setTimeout(() => { window.location.href = 'facdash.html'; }, 2000);
+
+            } catch (error) {
+                console.error('Error during sign-up:', error);
+                const friendlyMessage = getFriendlyErrorMessage(error.code);
+                showMessage(friendlyMessage, 'error');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Create Account';
+            }
+        });
+
+        function showMessage(message, type) {
+            messageDiv.textContent = message;
+            messageDiv.style.color = type === 'success' ? '#065F46' : '#991B1B';
+            messageDiv.style.backgroundColor = type === 'success' ? '#D1FAE5' : '#FEE2E2';
+            messageDiv.style.display = 'block';
+        }
+
+        function hideMessage() {
+            messageDiv.style.display = 'none';
+            messageDiv.textContent = '';
+        }
+
+        function getFriendlyErrorMessage(errorCode) {
+            switch (errorCode) {
+                case 'auth/email-already-in-use':
+                    return 'This email is already registered. Please sign in.';
+                case 'auth/weak-password':
+                    return 'Password must be at least 6 characters long.';
+                case 'auth/invalid-email':
+                    return 'Please enter a valid email address.';
+                default:
+                    return 'An error occurred. Please try again.';
+            }
+        }
+    </script>
+</body>
+</html>
+
+

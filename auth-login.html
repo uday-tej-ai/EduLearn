@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EduLearn</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #F9FAFB;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: #FFFFFF;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #4A90E2; /* Matching dashboard primary color */
+            margin-bottom: 8px;
+        }
+
+        .logo i {
+            margin-right: 8px;
+        }
+
+        .subtitle {
+            color: #6B7280;
+            font-size: 16px;
+        }
+
+        .welcome-back {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .welcome-back h2 {
+            color: #1F2937;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .welcome-back p {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #1F2937;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #EF4444;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+            background: #FFFFFF;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4F83F8;
+            box-shadow: 0 0 0 3px rgba(79, 131, 248, 0.1);
+        }
+
+        .password-input {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6B7280;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #4F83F8;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+            text-decoration: none; /* Remove underline from link */
+            display: inline-block; /* Make the link behave like a button */
+            text-align: center;
+        }
+
+        .btn-primary:hover {
+            background: #3B71F3;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background: #9CA3AF;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin: 16px 0;
+        }
+
+        .forgot-password a {
+            color: #4F83F8;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-divider {
+            text-align: center;
+            margin: 24px 0;
+            position: relative;
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .auth-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #E5E7EB;
+            z-index: 1;
+        }
+
+        .auth-divider span {
+            background: #FFFFFF;
+            padding: 0 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-offline {
+            width: 100%;
+            background: #6B7280;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 16px;
+            /* Styles for the <a> tag */
+            display: block;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-offline:hover {
+            background: #4B5563;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #E5E7EB;
+        }
+
+        .auth-footer a {
+            color: #4F83F8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #EF4444;
+            font-size: 14px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .success-message {
+            background: #D1FAE5;
+            color: #065F46;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 640px) {
+            .auth-container {
+                padding: 24px;
+                margin: 0 16px;
+            }
+
+            .logo {
+                font-size: 24px;
+            }
+        }
+
+        .offline-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #F59E0B;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .online-indicator {
+            background: #10B981;
+        }
+
+        /* ========== THIS IS THE FIX FOR THE "REMEMBER ME" ALIGNMENT ========== */
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .remember-me label {
+            margin-bottom: 0;
+            font-weight: normal;
+            font-size: 14px;
+            color: #6B7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo-section">
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduLearn</div>
+            <p class="subtitle">Learn anytime, anywhere</p>
+        </div>
+
+        <div class="welcome-back">
+            <h2>Welcome back!</h2>
+            <p>Sign in to continue your learning journey</p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            Login successful! Redirecting to dashboard...
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="phoneEmail">Email <span class="required">*</span></label>
+                <input type="email" id="phoneEmail" name="phoneEmail" required placeholder="Enter your email">
+                <div class="error-message" id="phoneEmailError">Please enter a valid email</div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password <span class="required">*</span></label>
+                <div class="password-input">
+                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    <button type="button" class="password-toggle" onclick="togglePassword()">Show</button>
+                </div>
+                <div class="error-message" id="passwordError">Please enter your password</div>
+            </div>
+
+            <div class="remember-me">
+                <input type="checkbox" id="rememberMe" name="rememberMe">
+                <label for="rememberMe">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submitBtn">
+                Sign In
+            </button>
+
+            <div class="forgot-password">
+                <a href="forgot-password.html">Forgot your password?</a>
+            </div>
+        </form>
+
+        <div class="auth-divider">
+            <span>or</span>
+        </div>
+
+        <a href="offlineStudent.html" class="btn-offline">
+            Continue Offline (Limited Features)
+        </a>
+        
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="auth-signup.html">Sign up here</a></p>
+        </div>
+        
+        <div class="auth-footer" style="padding-top: 12px; margin-top: 12px; border-top: none;">
+             <p>Are you a faculty member? <a href="auth-faculty-login.html">Faculty Portal</a></p>
+        </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      const firebaseConfig = {
+        apiKey: "AIzaSyDYlHMIuGnJ5Dn_JUUyYosynaAD-DJDlY0",
+        authDomain: "edulearn-1117c.firebaseapp.com",
+        projectId: "edulearn-1117c",
+        storageBucket: "edulearn-1117c.appspot.com",
+        messagingSenderId: "733611532910",
+        appId: "1:733611532910:web:5bdf5538b1629c394f3c7f",
+        measurementId: "G-56GBV85R2N"
+      };
+      const app = initializeApp(firebaseConfig);
+    </script>
+    
+    <script type="module">
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        
+        const auth = getAuth();
+
+        window.togglePassword = function() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.password-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = 'Hide';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = 'Show';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+            
+            let isValid = true;
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+
+            if (!data.phoneEmail.trim()) {
+                showError('phoneEmailError', 'Please enter your email');
+                isValid = false;
+            } else if (!isValidEmail(data.phoneEmail)) {
+                showError('phoneEmailError', 'Please enter a valid email');
+                isValid = false;
+            }
+
+            if (!data.password) {
+                showError('passwordError', 'Please enter your password');
+                isValid = false;
+            }
+
+            if (isValid) {
+                submitLogin(data);
+            }
+        });
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function isValidEmail(value) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(value);
+        }
+        
+        async function submitLogin(data) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span>Signing In...';
+
+            const email = data.phoneEmail;
+            const password = data.password;
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                console.log('Login successful!', userCredential.user);
+
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('loginForm').style.display = 'none';
+
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error('Login error:', error.code, error.message);
+                showError('passwordError', 'Invalid email or password. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
+        }
+
+        function loginOffline() {
+            console.log("Continue offline clicked.");
+        }
+        window.loginOffline = loginOffline;
+
+        function updateConnectionStatus() {
+            const statusIndicator = document.getElementById('connectionStatus');
+            if (navigator.onLine) {
+                statusIndicator.textContent = '● Online - Content Synced';
+                statusIndicator.classList.add('online-indicator');
+                statusIndicator.style.display = 'block';
+            } else {
+                statusIndicator.textContent = '● Offline - Limited Features';
+                statusIndicator.classList.remove('online-indicator');
+                statusIndicator.style.display = 'block';
+            }
+             setTimeout(() => {
+                 statusIndicator.style.display = 'none';
+            }, 3000);
+        }
+        
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        window.addEventListener('load', updateConnectionStatus);
+        
+    </script>
+</body>
+</html>

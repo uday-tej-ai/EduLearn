@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - EduLearn</title>
+    <!-- ADDED: Font Awesome for the logo icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #F9FAFB;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: #FFFFFF;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #4A90E2; /* Matching dashboard primary color */
+            margin-bottom: 8px;
+        }
+
+        /* ADDED: Style for the logo icon */
+        .logo i {
+            margin-right: 8px;
+        }
+
+        .subtitle {
+            color: #6B7280;
+            font-size: 16px;
+        }
+        
+        .welcome-back h2 {
+            color: #1F2937;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .welcome-back {
+             text-align: center;
+             margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #1F2937;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #EF4444;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+            background: #FFFFFF;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4F83F8;
+            box-shadow: 0 0 0 3px rgba(79, 131, 248, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #4F83F8;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+            position: relative;
+        }
+        
+        .btn-primary:hover {
+             background: #3B71F3;
+             transform: translateY(-1px);
+        }
+        
+        .btn-primary:disabled {
+            background-color: #93C5FD;
+            cursor: not-allowed;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #E5E7EB;
+        }
+
+        .auth-footer a {
+            color: #4F83F8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* For showing messages to the user */
+        #message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .message-success {
+            color: #155724;
+            background-color: #D4EDDA;
+        }
+        .message-error {
+            color: #721C24;
+            background-color: #F8D7DA;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo-section">
+            <!-- MODIFIED: Logo updated to match dashboard -->
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduLearn</div>
+            <p class="subtitle">Start your learning journey today</p>
+        </div>
+
+        <div class="welcome-back">
+            <h2>Create an Account</h2>
+        </div>
+
+        <form id="signupForm">
+             <div class="form-group">
+                 <label for="fullName">Full Name <span class="required">*</span></label>
+                 <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+             </div>
+             
+             <div class="form-group">
+                 <label for="email">Email <span class="required">*</span></label>
+                 <input type="email" id="email" name="email" required placeholder="Enter your email">
+             </div>
+
+             <div class="form-group">
+                 <label for="password">Password <span class="required">*</span></label>
+                 <input type="password" id="password" name="password" required placeholder="Create a password (min. 6 characters)">
+             </div>
+             
+             <button type="submit" class="btn-primary" id="submit-button">Sign Up</button>
+        </form>
+
+        <!-- Div to display success or error messages -->
+        <div id="message"></div>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="auth-login.html">Sign in here</a></p>
+        </div>
+    </div>
+
+    <!-- THIS IS WHERE YOUR FIREBASE LOGIC GOES -->
+    <script type="module">
+        // 1. Import the functions you need from the Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 2. Your web app's Firebase configuration - PASTED FROM YOUR SNIPPET
+        const firebaseConfig = {
+          apiKey: "AIzaSyDYlHMIuGnJ5Dn_JUUyYosynaAD-DJDlY0",
+          authDomain: "edulearn-1117c.firebaseapp.com",
+          projectId: "edulearn-1117c",
+          storageBucket: "edulearn-1117c.appspot.com",
+          messagingSenderId: "733611532910",
+          appId: "1:733611532910:web:1ea2bf876bd63c3c4f3c7f",
+          measurementId: "G-PKJ1ZR356C"
+        };
+
+        // 3. Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // 4. Get references to your HTML elements
+        const signupForm = document.getElementById('signupForm');
+        const submitButton = document.getElementById('submit-button');
+        const messageDiv = document.getElementById('message');
+
+        // 5. Add the event listener to the form
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent the form from submitting the default way
+            
+            // Get user input
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Simple validation
+            if (!fullName || !email || !password) {
+                showMessage('Please fill in all required fields.', 'error');
+                return;
+            }
+
+            // Disable button to prevent multiple clicks
+            submitButton.disabled = true;
+            submitButton.textContent = 'Creating Account...';
+            
+            try {
+                // Step 1: Create the user with email and password in Firebase Auth
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                // Step 2: Update the user's profile with their full name
+                await updateProfile(user, {
+                    displayName: fullName
+                });
+
+                console.log('User created in Auth and profile updated:', user.uid);
+                
+                // Step 3: Save the user's full name and email to Firestore
+                const appId = firebaseConfig.projectId; // Using projectId for the path
+                const userDocRef = doc(db, `users/${user.uid}`);
+                
+                await setDoc(userDocRef, {
+                    fullName: fullName,
+                    email: user.email,
+                    createdAt: new Date() // Good practice to store a timestamp
+                });
+
+                console.log('User data saved to Firestore.');
+                
+                showMessage('Account created successfully! Redirecting to login...', 'success');
+                signupForm.reset(); // Clear the form fields
+                
+                // Redirect to login page after a short delay
+                setTimeout(() => {
+                    window.location.href = 'auth-login.html';
+                }, 2000);
+
+            } catch (error) {
+                // Handle errors and show user-friendly messages
+                console.error('Error during sign-up:', error);
+                const friendlyMessage = getFriendlyErrorMessage(error.code);
+                showMessage(friendlyMessage, 'error');
+            } finally {
+                // Re-enable the button whether it succeeded or failed
+                submitButton.disabled = false;
+                submitButton.textContent = 'Sign Up';
+            }
+        });
+
+        // Helper function to show messages to the user
+        function showMessage(message, type) {
+            messageDiv.textContent = message;
+            messageDiv.className = type === 'success' ? 'message-success' : 'message-error';
+        }
+
+        // Helper function to convert Firebase error codes to friendly messages
+        function getFriendlyErrorMessage(errorCode) {
+            switch (errorCode) {
+                case 'auth/email-already-in-use':
+                    return 'This email is already registered. Please sign in or use a different email.';
+                case 'auth/weak-password':
+                    return 'The password is too weak. It must be at least 6 characters long.';
+                case 'auth/invalid-email':
+                    return 'Please enter a valid email address.';
+                default:
+                    return 'An error occurred while creating your account. Please try again.';
+            }
+        }
+    </script>
+</body>
+</html>

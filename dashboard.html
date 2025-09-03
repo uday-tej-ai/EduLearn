@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Learning Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* CSS Variables for easier theme management */
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #50E3C2;
+            --background-color: #F4F7FC;
+            --sidebar-bg: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --text-color: #4A4A4A;
+            --text-light: #9B9B9B;
+            --border-color: #EAEAEA;
+            --orange-accent: #F5A623;
+            --purple-accent: #9013FE;
+            --green-accent: #27AE60;
+            --red-accent: #D0021B;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+        }
+
+        /* --- Dark Mode Color Scheme --- */
+        body.dark-mode {
+            --background-color: #121212;
+            --sidebar-bg: #1E1E1E;
+            --card-bg: #1E1E1E;
+            --text-color: #E0E0E0;
+            --text-light: #8A8A8A;
+            --border-color: #333333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Basic Reset and Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Main Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            padding: 24px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            transition: width 0.3s ease-in-out, padding 0.3s ease-in-out, background-color 0.3s, border-color 0.3s;
+        }
+        
+        .sidebar.collapsed {
+            width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            overflow: hidden;
+        }
+
+        .sidebar .logo { font-size: 24px; font-weight: 700; color: var(--primary-color); margin-bottom: 40px; }
+        .sidebar .logo i { margin-right: 8px; }
+        .sidebar nav ul { list-style: none; }
+        .sidebar nav ul li a { display: flex; align-items: center; padding: 14px; text-decoration: none; color: var(--text-light); font-weight: 500; border-radius: 8px; margin-bottom: 8px; transition: all 0.3s ease; white-space: nowrap; }
+        .sidebar nav ul li a i { margin-right: 12px; width: 20px; text-align: center; }
+        body.dark-mode .sidebar nav ul li a:hover,
+        body.dark-mode .sidebar nav ul li a.active { background-color: rgba(74, 144, 226, 0.1); color: var(--primary-color); }
+        .sidebar nav ul li a.active, .sidebar nav ul li a:hover { background-color: #E9F2FF; color: var(--primary-color); }
+        .sidebar-section { margin-top: 30px; font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; padding: 0 14px; white-space: nowrap; }
+        .sidebar .badge { margin-left: auto; background-color: var(--border-color); color: var(--text-color); font-size: 12px; padding: 4px 8px; border-radius: 12px; font-weight: 600; }
+        .sidebar nav ul li a.active .badge { background-color: var(--primary-color); color: white; }
+
+        /* --- Main Content --- */
+        .main-content { flex-grow: 1; padding: 24px 32px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        #sidebar-toggle-btn { font-size: 22px; background: none; border: none; color: var(--text-light); cursor: pointer; padding: 8px; margin-right: 16px; }
+        .header .status { font-size: 14px; color: var(--text-light); display: flex; align-items: center; }
+        .header .status .progress-bar { width: 100px; height: 6px; background-color: var(--border-color); border-radius: 3px; margin: 0 10px; overflow: hidden; }
+        .header .status .progress-bar div { width: 75%; height: 100%; background-color: var(--primary-color); }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .header-right .icon-btn { font-size: 20px; color: var(--text-light); cursor: pointer; }
+        .user-initials-circle { background-color: var(--primary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; }
+        .welcome-section { margin-bottom: 30px; }
+        .welcome-section h1 { font-size: 28px; font-weight: 600; }
+        .welcome-section p { color: var(--text-light); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 30px; }
+        .stat-card { background-color: var(--card-bg); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px; transition: background-color 0.3s; }
+        .stat-card .icon-wrapper { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: white; }
+        .stat-card .icon-wrapper.blue { background-color: var(--primary-color); }
+        .stat-card .icon-wrapper.green { background-color: var(--green-accent); }
+        .stat-card .icon-wrapper.orange { background-color: var(--orange-accent); }
+        .stat-card .icon-wrapper.purple { background-color: var(--purple-accent); }
+        .stat-card .stat-info h3 { font-size: 14px; color: var(--text-light); font-weight: 500; }
+        .stat-card .stat-info p { font-size: 24px; font-weight: 700; }
+        .learning-container { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 30px; }
+        .continue-learning-card { background-color: var(--card-bg); padding: 24px; border-radius: var(--border-radius); box-shadow: var(--shadow); transition: background-color 0.3s; }
+        .continue-learning-card h2 { font-size: 18px; margin-bottom: 20px; }
+        .course-progress { display: flex; align-items: center; gap: 20px; }
+        .course-progress .icon-wrapper { width: 60px; height: 60px; border-radius: 12px; display: grid; place-items: center; font-size: 28px; color: var(--primary-color); background-color: #E9F2FF; }
+        body.dark-mode .course-progress .icon-wrapper { background-color: rgba(74, 144, 226, 0.1); }
+        .course-info { flex-grow: 1; }
+        .course-info h3 { font-size: 16px; font-weight: 600; }
+        .course-info p { font-size: 14px; color: var(--text-light); margin-bottom: 8px; }
+        .course-info .progress-bar { width: 100%; height: 8px; background-color: var(--border-color); border-radius: 4px; overflow: hidden; }
+        .course-info .progress-bar div { width: 75%; height: 100%; background-color: var(--primary-color); }
+        .continue-btn { background-color: var(--primary-color); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background-color 0.3s ease; }
+        .continue-btn:hover { background-color: #357ABD; }
+        .side-cards { display: flex; flex-direction: column; gap: 24px; }
+        .side-card { background-color: var(--card-bg); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow); transition: background-color 0.3s; }
+        .perfect-score { text-align: center; }
+        .perfect-score .icon-wrapper { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 10px; background-color: #FFFBEA; color: #F5B800; display: grid; place-items: center; font-size: 24px; }
+        .perfect-score h3 { font-size: 16px; }
+        .perfect-score p { font-size: 12px; color: var(--text-light); }
+        .courses-section { margin-top: 30px; }
+        .courses-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .courses-header h2 { font-size: 22px; }
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+        .course-card { background-color: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); overflow: hidden; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s; }
+        .course-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .course-card img { width: 100%; height: 150px; object-fit: cover; }
+        .course-card-content { padding: 16px; }
+        .course-card-content h3 { font-size: 16px; margin-bottom: 8px; }
+        .course-card-content .tag { font-size: 12px; padding: 4px 10px; border-radius: 12px; font-weight: 500; color: white; margin-bottom: 12px; display: inline-block; }
+        .course-card-content .tag.math { background-color: var(--primary-color); }
+        .course-card-content .tag.science { background-color: var(--green-accent); }
+        .course-card-content .tag.english { background-color: var(--orange-accent); }
+        .content-page { display: none; }
+        .content-page.active { display: block; }
+        .grade-dropdown { position: relative; margin-top: 8px; }
+        .dropdown-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 14px; font-family: 'Poppins', sans-serif; font-size: 15px; text-align: left; background-color: transparent; border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-color); font-weight: 500; cursor: pointer; transition: all 0.3s ease; }
+        .dropdown-toggle:hover { background-color: #E9F2FF; color: var(--primary-color); }
+        body.dark-mode .dropdown-toggle { border-color: var(--border-color); }
+        body.dark-mode .dropdown-toggle:hover { background-color: rgba(74, 144, 226, 0.1); }
+        .dropdown-toggle .fa-layer-group { margin-right: 12px; color: var(--text-light); }
+        .dropdown-menu { display: none; position: absolute; width: 100%; background-color: var(--sidebar-bg); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: var(--shadow); margin-top: 8px; z-index: 10; max-height: 250px; overflow-y: auto; }
+        .dropdown-menu.show { display: block; }
+        .user-menu { position: relative; }
+        .user-profile { display: flex; align-items: center; gap: 10px; font-weight: 600; background-color: transparent; border: none; cursor: pointer; font-family: 'Poppins', sans-serif; color: var(--text-color); padding: 6px 12px; border-radius: 20px; transition: background-color 0.3s ease; }
+        .user-profile:hover { background-color: var(--border-color); }
+        .dropdown-menu.user { right: 0; left: auto; width: 200px; background-color: var(--sidebar-bg); }
+        .dropdown-menu.user ul { list-style: none; padding: 4px 0; }
+        .dropdown-menu.user ul li a, .dropdown-menu.user ul li button { display: flex; align-items: center; width: 100%; padding: 12px 16px; text-decoration: none; color: var(--text-color); background: none; border: none; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 15px; text-align: left; transition: background-color 0.2s ease; }
+        .dropdown-menu.user ul li a:hover, .dropdown-menu.user ul li button:hover { background-color: var(--background-color); }
+        .dropdown-menu.user ul li i { margin-right: 12px; width: 20px; text-align: center; color: var(--text-light); }
+        .content-card { background-color: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); padding: 20px; display: flex; align-items: center; gap: 20px; transition: background-color 0.3s; }
+        .content-card .icon { font-size: 24px; color: var(--primary-color); width: 50px; height: 50px; display: grid; place-items: center; background-color: #E9F2FF; border-radius: 8px; }
+        body.dark-mode .content-card .icon { background-color: rgba(74, 144, 226, 0.1); }
+        .progress-summary { background-color: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); padding: 24px; text-align: center; margin-bottom: 30px; transition: background-color 0.3s; }
+        .progress-circle { width: 150px; height: 150px; margin: 0 auto 20px; position: relative; display: grid; place-items: center; }
+        .progress-circle .percent { font-size: 32px; font-weight: 700; color: var(--primary-color); }
+        .progress-circle svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .progress-circle svg circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+        .progress-circle svg .bg-circle { stroke: var(--border-color); }
+        .progress-circle svg .fg-circle { stroke: var(--primary-color); transition: stroke-dashoffset 0.5s ease; }
+        .progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+        .progress-card { background-color: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); padding: 20px; transition: background-color 0.3s; }
+        .progress-card h3 { font-size: 18px; margin-bottom: 16px; }
+        .progress-card .stat { font-size: 14px; color: var(--text-light); margin-bottom: 8px; }
+         .progress-card .stat span { font-weight: 600; color: var(--text-color); }
+        .linear-progress { width: 100%; height: 8px; background-color: var(--border-color); border-radius: 4px; overflow: hidden; margin-top: 12px; }
+        .linear-progress div { height: 100%; background-color: var(--primary-color); border-radius: 4px; transition: width 0.5s ease; }
+        
+        .profile-container { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; align-items: flex-start; }
+        @media (max-width: 768px) { .profile-container { grid-template-columns: 1fr; } }
+        .profile-sidebar { text-align: center; }
+        .profile-avatar { width: 150px; height: 150px; background-color: var(--primary-color); color: white; border-radius: 50%; display: grid; place-items: center; font-size: 50px; font-weight: 600; margin: 0 auto 20px; }
+        .profile-sidebar h2 { font-size: 22px; margin-bottom: 4px; }
+        .profile-sidebar p { color: var(--text-light); }
+        .profile-main .side-card { margin-bottom: 30px; }
+        .profile-main .form-group { margin-bottom: 20px; }
+        .profile-main label { font-weight: 600; margin-bottom: 6px; display: block; }
+        .profile-main input { width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); background-color: var(--background-color); border-radius: 8px; color: var(--text-color); font-size: 15px; transition: all 0.3s; }
+        .profile-main input:disabled { color: var(--text-light); cursor: not-allowed; background-color: var(--border-color); }
+        
+        /* MODIFIED: Reverted achievements section on profile page to original style */
+        .achievement-item {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .achievement-item:last-child {
+            margin-bottom: 0;
+        }
+        .achievement-item .icon-wrapper {
+            width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+            color: var(--orange-accent); background-color: #FFFBEA; flex-shrink: 0;
+        }
+        .achievement-item .achievement-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .achievement-item .achievement-info p {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .theme-switcher { display: flex; gap: 16px; }
+        .theme-switcher button { padding: 12px 24px; border-radius: 8px; border: 2px solid var(--border-color); background-color: var(--card-bg); color: var(--text-color); font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .theme-switcher button.active { border-color: var(--primary-color); background-color: var(--primary-color); color: white; }
+        
+        #profile-message { margin-top: 20px; padding: 12px; border-radius: 8px; display: none; text-align: center; }
+        #profile-message.success { background-color: #D1FAE5; color: #065F46; }
+        body.dark-mode #profile-message.success { background-color: #065f46; color: #d1fae5; }
+        #profile-message.error { background-color: #FEE2E2; color: #991B1B; }
+        body.dark-mode #profile-message.error { background-color: #991b1b; color: #fee2e2; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduLearn</div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" data-target="home-content"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="#" data-target="progress-content"><i class="fa-solid fa-chart-line"></i> Progress</a></li>
+                    <li><a href="#" data-target="downloads-content"><i class="fa-solid fa-download"></i> Downloads</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-section">Subjects</div>
+            <nav>
+                <ul>
+                    <li><a href="#" data-target="math-content" data-subject="mathematics"><i class="fa-solid fa-calculator"></i> Mathematics <span class="badge">12</span></a></li>
+                    <li><a href="#" data-target="science-content" data-subject="science"><i class="fa-solid fa-flask"></i> Science <span class="badge">8</span></a></li>
+                    <li><a href="#" data-target="english-content" data-subject="english"><i class="fa-solid fa-book"></i> English <span class="badge">15</span></a></li>
+                    <li><a href="#" data-target="geography-content" data-subject="geography"><i class="fa-solid fa-globe"></i> Geography <span class="badge">6</span></a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-section">Grade Level</div>
+            <div class="grade-dropdown">
+                <button class="dropdown-toggle" id="grade-dropdown-toggle">
+                    <span><i class="fa-solid fa-layer-group"></i> Grade 8</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-menu" id="grade-dropdown-menu">
+                    <nav>
+                        <ul>
+                            <li><a href="#" data-grade="grade-1"><i class="fa-solid fa-layer-group"></i> Grade 1</a></li>
+                            <li><a href="#" data-grade="grade-2"><i class="fa-solid fa-layer-group"></i> Grade 2</a></li>
+                            <li><a href="#" data-grade="grade-3"><i class="fa-solid fa-layer-group"></i> Grade 3</a></li>
+                            <li><a href="#" data-grade="grade-4"><i class="fa-solid fa-layer-group"></i> Grade 4</a></li>
+                            <li><a href="#" data-grade="grade-5"><i class="fa-solid fa-layer-group"></i> Grade 5</a></li>
+                            <li><a href="#" data-grade="grade-6"><i class="fa-solid fa-layer-group"></i> Grade 6</a></li>
+                            <li><a href="#" data-grade="grade-7"><i class="fa-solid fa-layer-group"></i> Grade 7</a></li>
+                            <li><a href="#" data-grade="grade-8"><i class="fa-solid fa-layer-group"></i> Grade 8</a></li>
+                            <li><a href="#" data-grade="grade-9"><i class="fa-solid fa-layer-group"></i> Grade 9</a></li>
+                            <li><a href="#" data-grade="grade-10"><i class="fa-solid fa-layer-group"></i> Grade 10</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content">
+            <div id="home-content" class="content-page active">
+                <header class="header">
+                    <button id="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+                    <div class="status"><span>Online - Content Synced</span><i class="fa-solid fa-wifi" style="margin-left: 8px; color: var(--green-accent);"></i><span style="margin-left: 20px;">Progress</span><div class="progress-bar"><div></div></div><span>75%</span></div>
+                    <div class="header-right">
+                        <i class="fa-solid fa-bell icon-btn"></i>
+                        <div class="user-menu">
+                            <button class="user-profile" id="user-menu-toggle"><span class="user-initials-circle" id="user-initials"></span><span id="user-fullname"></span><i class="fa-solid fa-chevron-down"></i></button>
+                            <div class="dropdown-menu user" id="user-dropdown-menu">
+                                <ul>
+                                    <li><a href="#" data-target="profile-content"><i class="fa-solid fa-user-circle"></i> My Profile</a></li>
+                                    <li><a href="#" data-target="settings-content"><i class="fa-solid fa-cog"></i> Settings</a></li>
+                                    <li><button id="logout-btn"><i class="fa-solid fa-sign-out-alt"></i> Log Out</button></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <section class="welcome-section"><h1>Welcome back, <span id="user-display-name">User</span>!</h1><p>Continue your learning journey. You're doing great!</p></section>
+                <section class="stats-grid"><div class="stat-card"><div class="icon-wrapper blue"><i class="fa-solid fa-book-open"></i></div><div class="stat-info"><h3>Lessons Completed</h3><p>24</p></div></div><div class="stat-card"><div class="icon-wrapper green"><i class="fa-solid fa-bullseye"></i></div><div class="stat-info"><h3>Average Score</h3><p>87%</p></div></div><div class="stat-card"><div class="icon-wrapper orange"><i class="fa-solid fa-clock"></i></div><div class="stat-info"><h3>Study Time</h3><p>12.5h</p></div></div><div class="stat-card"><div class="icon-wrapper purple"><i class="fa-solid fa-fire"></i></div><div class="stat-info"><h3>Study Streak</h3><p>7 days</p></div></div></section>
+                <section class="learning-container"><div class="continue-learning-card"><h2><i class="fa-solid fa-play" style="margin-right: 8px;"></i> Continue Learning</h2><div class="course-progress"><div class="icon-wrapper"><i class="fa-solid fa-square-root-variable"></i></div><div class="course-info"><h3>Algebra Basics</h3><p>Mathematics</p><div class="progress-bar"><div></div></div></div><button class="continue-btn">Continue</button></div></div><div class="side-cards"><div class="side-card perfect-score"><div class="icon-wrapper"><i class="fa-solid fa-star"></i></div><h3>Perfect Score</h3><p>100% on Science Quiz</p><p style="font-size: 10px; margin-top: 4px;">1 week ago</p></div><div class="side-card achievements"><h2>Recent Achievements</h2><div class="achievement-item"><div class="icon-wrapper"><i class="fa-solid fa-trophy"></i></div><div class="achievement-info"><h4>Math Master</h4><p>Completed 10 math lessons</p></div></div><div class="achievement-item"><div class="icon-wrapper" style="background-color: #E9F2FF; color: var(--primary-color);"><i class="fa-solid fa-check-double"></i></div><div class="achievement-info"><h4>Perfect Score</h4><p>100% on Science Quiz</p></div></div></div></div></section>
+                <section class="courses-section">
+                    <div class="courses-header"><h2>Available Courses</h2></div>
+                    <div class="courses-grid">
+                        <div class="course-card" data-subject="mathematics"><img src="https://placehold.co/600x400/4A90E2/FFFFFF?text=Geometry" alt="Geometry Course"><div class="course-card-content"><span class="tag math">Math</span><h3>Advanced Geometry</h3></div></div>
+                        <div class="course-card" data-subject="science"><img src="https://placehold.co/600x400/27AE60/FFFFFF?text=Physics" alt="Science Course"><div class="course-card-content"><span class="tag science">Science</span><h3>Introduction to Physics</h3></div></div>
+                        <div class="course-card" data-subject="english"><img src="https://placehold.co/600x400/F5A623/FFFFFF?text=Literature" alt="English Course"><div class="course-card-content"><span class="tag english">English</span><h3>Literature & Composition</h3></div></div>
+                        <div class="course-card" data-subject="mathematics"><img src="https://placehold.co/600x400/9013FE/FFFFFF?text=Algebra" alt="Algebra Course"><div class="course-card-content"><span class="tag math">Math</span><h3>Algebra Foundations</h3></div></div>
+                    </div>
+                </section>
+            </div>
+            
+            <div id="progress-content" class="content-page">
+                <header class="header"><h1>My Progress</h1></header>
+                <div class="progress-summary">
+                    <h2>Overall Completion</h2>
+                    <div class="progress-circle" id="overall-progress-circle"><span class="percent" id="overall-progress-percent">0%</span><svg><circle class="bg-circle" cx="75" cy="75" r="69"></circle><circle class="fg-circle" id="overall-progress-fg" cx="75" cy="75" r="69"></circle></svg></div>
+                    <p>Great job! Keep up the hard work.</p>
+                </div>
+                <h2>Subject Breakdown</h2>
+                <div class="progress-grid" id="subject-progress-grid"></div>
+            </div>
+            <div id="downloads-content" class="content-page"><header class="header"><h1>Downloads</h1></header><p>This is where downloadable materials will be listed. 📚</p></div>
+            
+            <div id="math-content" class="content-page"><header class="header"><h1>Mathematics</h1></header><div class="courses-grid" id="mathematics-grid"></div></div>
+            <div id="science-content" class="content-page"><header class="header"><h1>Science</h1></header><div class="courses-grid" id="science-grid"></div></div>
+            <div id="english-content" class="content-page"><header class="header"><h1>English</h1></header><div class="courses-grid" id="english-grid"></div></div>
+            <div id="geography-content" class="content-page"><header class="header"><h1>Geography</h1></header><div class="courses-grid" id="geography-grid"></div></div>
+
+            <div id="profile-content" class="content-page">
+                <header class="header"><h1>My Profile</h1></header>
+                <div class="profile-container">
+                    <div class="profile-sidebar side-card">
+                        <div class="profile-avatar" id="profile-avatar-initials"></div>
+                        <h2 id="profile-sidebar-name">User Name</h2>
+                        <p id="profile-sidebar-email">user@example.com</p>
+                    </div>
+                    <div class="profile-main">
+                        <div class="side-card">
+                            <h2>Account Details</h2>
+                            <form id="profile-form">
+                                <div class="form-group"><label for="profile-fullname">Full Name</label><input type="text" id="profile-fullname" placeholder="Enter your full name"></div>
+                                <div class="form-group"><label for="profile-email">Email</label><input type="email" id="profile-email" disabled></div>
+                                <div class="form-group"><label for="profile-phone">Phone Number</label><input type="tel" id="profile-phone" placeholder="Enter your phone number"></div>
+                                <div class="form-group"><label for="profile-dob">Date of Birth</label><input type="date" id="profile-dob"></div>
+                                <button type="submit" class="continue-btn">Update Profile</button>
+                            </form>
+                            <div id="profile-message"></div>
+                        </div>
+                        <!-- MODIFIED: Reverted achievements to original format -->
+                        <div class="side-card">
+                            <h2>My Achievements</h2>
+                            <div class="achievement-item">
+                                <div class="icon-wrapper"><i class="fa-solid fa-trophy"></i></div>
+                                <div class="achievement-info"><h4>Math Master</h4><p>Completed 10 math lessons</p></div>
+                            </div>
+                            <div class="achievement-item">
+                                <div class="icon-wrapper" style="background-color: #E9F2FF; color: var(--primary-color);"><i class="fa-solid fa-check-double"></i></div>
+                                <div class="achievement-info"><h4>Perfect Score</h4><p>100% on Science Quiz</p></div>
+                            </div>
+                        </div>
+                        <div class="side-card">
+                            <h2>Account Actions</h2>
+                            <button class="continue-btn" id="profile-logout-btn" style="background-color: var(--red-accent); width: 100%;">Log Out</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-content" class="content-page">
+                <header class="header"><h1>Settings</h1></header>
+                <div class="side-card">
+                    <h2>Appearance</h2>
+                    <p style="margin-bottom: 20px; color: var(--text-light);">Choose how EduLearn looks to you.</p>
+                    <div class="theme-switcher">
+                        <button id="light-mode-btn"><i class="fa-solid fa-sun"></i> Light Mode</button>
+                        <button id="dark-mode-btn"><i class="fa-solid fa-moon"></i> Dark Mode</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="grade-1-content" class="content-page"></div><div id="grade-2-content" class="content-page"></div><div id="grade-3-content" class="content-page"></div><div id="grade-4-content" class="content-page"></div><div id="grade-5-content" class="content-page"></div><div id="grade-6-content" class="content-page"></div><div id="grade-7-content" class="content-page"></div><div id="grade-8-content" class="content-page"></div><div id="grade-9-content" class="content-page"></div><div id="grade-10-content" class="content-page"></div>
+        </main>
+    </div>
+
+    <script>
+        const allContent = {
+            'grade-1': { 'mathematics': [ { title: "Counting 1-20", type: "video" }, { title: "Basic Shapes", type: "interactive" }, { title: "Simple Addition", type: "quiz" } ], 'science': [ { title: "Living vs. Non-Living", type: "pdf" }, { title: "Animal Sounds", type: "video" } ], 'english': [ { title: "The Alphabet (A-Z)", type: "interactive" }, { title: "Reading Simple Words", type: "video" } ], 'geography': [ { title: "Introduction to Maps", type: "pdf" }, { title: "Land and Water", type: "video" } ] },
+            'grade-2': { 'mathematics': [ { title: "Addition & Subtraction", type: "interactive" }, { title: "Place Value (Tens, Ones)", type: "video" } ], 'science': [ { title: "States of Matter", type: "video" }, { title: "The Water Cycle", type: "pdf" } ], 'english': [ { title: "Nouns and Verbs", type: "quiz" }, { title: "Building Sentences", type: "interactive" } ], 'geography': [ { title: "Continents and Oceans", type: "interactive" } ] },
+            'grade-3': { 'mathematics': [ { title: "Introduction to Multiplication", type: "video" }, { title: "Basic Division", type: "interactive" } ], 'science': [ { title: "Plant Life Cycles", type: "pdf" }, { title: "Food Chains", type: "video" } ], 'english': [ { title: "Punctuation Basics", type: "quiz" }, { title: "Writing a Short Story", type: "pdf" } ], 'geography': [ { title: "Different Landforms", type: "interactive" } ] },
+            'grade-4': { 'mathematics': [ { title: "Fractions and Decimals", type: "interactive" }, { title: "Long Division", type: "video" } ], 'science': [ { title: "Ecosystems", type: "video" }, { title: "Simple Circuits", type: "interactive" } ], 'english': [ { title: "Adjectives and Adverbs", type: "quiz" }, { title: "Reading Comprehension", type: "pdf" } ], 'geography': [ { title: "Map Coordinates", type: "interactive" }, { title: "Major World Mountains", type: "pdf" } ] },
+            'grade-5': { 'mathematics': [ { title: "Operations with Fractions", type: "video" }, { title: "Introduction to Percentages", type: "interactive" } ], 'science': [ { title: "The Solar System", type: "video" }, { title: "Human Organ Systems", type: "pdf" } ], 'english': [ { title: "Writing a Persuasive Essay", type: "pdf" }, { title: "Figurative Language", type: "quiz" } ], 'geography': [ { title: "World Climates", type: "interactive" }, { title: "Major World Rivers", type: "video" } ] },
+            'grade-6': { 'mathematics': [ { title: "Ratios and Proportions", type: "interactive" }, { title: "Data and Graphs", type: "video" } ], 'science': [ { title: "Cells and Organisms", type: "pdf" }, { title: "Energy and Matter", type: "video" } ], 'english': [ { title: "Analyzing Classic Literature", type: "pdf" }, { title: "Complex Sentences", type: "quiz" } ], 'geography': [ { title: "Ancient Civilizations Mapping", type: "interactive" } ] },
+            'grade-7': { 'mathematics': [ { title: "Pre-Algebra Concepts", type: "video" }, { title: "Integers and Rational Numbers", type: "interactive" } ], 'science': [ { title: "Forces and Motion", type: "interactive" }, { title: "Earth's Atmosphere", type: "pdf" } ], 'english': [ { title: "Essay Structure and Flow", type: "pdf" }, { title: "Themes in Poetry", type: "video" } ], 'geography': [ { title: "Population Density", type: "interactive" }, { title: "Cultural Geography", type: "pdf" } ] },
+            'grade-8': { 'mathematics': [ { title: "Introduction to Algebra", type: "video" }, { title: "Solving Linear Equations", type: "interactive" }, { title: "Pythagorean Theorem", type: "pdf" }, { title: "Algebra Basics Quiz", type: "quiz" } ], 'science': [ { title: "Introduction to Chemistry", type: "video" }, { title: "Photosynthesis Explained", type: "pdf" } ], 'english': [ { title: "Shakespeare's Sonnets", type: "pdf" }, { title: "Grammar: Tenses", type: "interactive" } ], 'geography': [ { title: "Economic Systems", type: "video" }, { title: "World History Mapping", type: "interactive" } ] },
+            'grade-9': { 'mathematics': [ { title: "Fundamentals of Geometry", type: "video" }, { title: "Quadratic Equations", type: "interactive" } ], 'science': [ { title: "Biology: Cell Division", type: "pdf" }, { title: "Introduction to Genetics", type: "video" } ], 'english': [ { title: "Literary Analysis", type: "pdf" }, { title: "Developing a Thesis", type: "interactive" } ], 'geography': [ { title: "Introduction to Civics", type: "video" }, { title: "Government Systems", type: "pdf" } ] },
+            'grade-10': { 'mathematics': [ { title: "Advanced Algebra", type: "interactive" }, { title: "Introduction to Trigonometry", type: "video" } ], 'science': [ { title: "Physics: Newton's Laws", type: "video" }, { title: "Chemical Bonding", type: "interactive" } ], 'english': [ { title: "Writing a Research Paper", type: "pdf" }, { title: "Satire in Literature", type: "video" } ], 'geography': [ { title: "Modern World History", type: "pdf" }, { title: "Globalism and its Effects", type: "video" } ] }
+        };
+        const userProgress = { 'mathematics': { lessonsCompleted: 8, totalLessons: 12, timeSpent: "14h 30m" }, 'science': { lessonsCompleted: 5, totalLessons: 8, timeSpent: "9h 15m" }, 'english': { lessonsCompleted: 14, totalLessons: 15, timeSpent: "22h 45m" }, 'geography': { lessonsCompleted: 2, totalLessons: 6, timeSpent: "3h 0m" } };
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDYlHMIuGnJ5Dn_JUUyYosynaAD-DJDlY0", authDomain: "edulearn-1117c.firebaseapp.com", projectId: "edulearn-1117c", storageBucket: "edulearn-1117c.appspot.com", messagingSenderId: "733611532910", appId: "1:733611532910:web:1ea2bf876bd63c3c4f3c7f", measurementId: "G-PKJ1ZR356C" };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUserId = null;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUserId = user.uid;
+                const d = user.displayName, w = document.getElementById('user-display-name'), f = document.getElementById('user-fullname'), i = document.getElementById('user-initials');
+                if (d) {
+                    w.textContent = d.split(' ')[0];
+                    f.textContent = d;
+                    const p = d.split(' ');
+                    const initials = ((p[0] ? p[0][0] : '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+                    i.textContent = initials;
+                    document.getElementById('profile-avatar-initials').textContent = initials; // Update profile page avatar
+                    document.getElementById('profile-sidebar-name').textContent = d; // Update profile page name
+                } else {
+                    w.textContent = "User";
+                    f.textContent = user.email;
+                    const initials = user.email ? user.email[0].toUpperCase() : 'U';
+                    i.textContent = initials;
+                    document.getElementById('profile-avatar-initials').textContent = initials;
+                    document.getElementById('profile-sidebar-name').textContent = "User";
+                }
+                document.getElementById('profile-sidebar-email').textContent = user.email; // Update profile page email
+            } else {
+                currentUserId = null;
+                console.log("No user signed in. Redirecting...");
+                window.location.href = 'auth-login.html';
+            }
+        });
+
+        const handleLogout = () => {
+            signOut(auth).then(() => {
+                console.log('User signed out successfully.');
+                window.location.href = 'auth-login.html';
+            }).catch((error) => {
+                console.error('Sign out error:', error);
+            });
+        };
+
+        document.getElementById('logout-btn').addEventListener('click', handleLogout);
+        document.getElementById('profile-logout-btn').addEventListener('click', handleLogout);
+        
+        window.loadUserProfile = async () => {
+            if (!currentUserId) return;
+            const userDocRef = doc(db, "users", currentUserId);
+            const docSnap = await getDoc(userDocRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                document.getElementById('profile-fullname').value = data.fullName || '';
+                document.getElementById('profile-email').value = data.email || '';
+                document.getElementById('profile-phone').value = data.phone || '';
+                document.getElementById('profile-dob').value = data.dob || '';
+            } else {
+                document.getElementById('profile-fullname').value = auth.currentUser.displayName || '';
+                document.getElementById('profile-email').value = auth.currentUser.email || '';
+            }
+        };
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUserId) return;
+
+            const fullName = document.getElementById('profile-fullname').value;
+            const phone = document.getElementById('profile-phone').value;
+            const dob = document.getElementById('profile-dob').value;
+            const messageEl = document.getElementById('profile-message');
+
+            try {
+                const userDocRef = doc(db, "users", currentUserId);
+                await setDoc(userDocRef, {
+                    fullName: fullName, email: auth.currentUser.email, phone: phone, dob: dob,
+                }, { merge: true });
+                await updateProfile(auth.currentUser, { displayName: fullName });
+                
+                document.getElementById('user-fullname').textContent = fullName;
+                document.getElementById('user-display-name').textContent = fullName.split(' ')[0];
+                const p = fullName.split(' ');
+                const initials = ((p[0] ? p[0][0] : '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+                document.getElementById('user-initials').textContent = initials;
+                document.getElementById('profile-avatar-initials').textContent = initials;
+                document.getElementById('profile-sidebar-name').textContent = fullName;
+
+                messageEl.textContent = "Profile updated successfully!";
+                messageEl.className = 'success';
+                messageEl.style.display = 'block';
+
+            } catch (error) {
+                console.error("Error updating profile: ", error);
+                messageEl.textContent = "Error updating profile. Please try again.";
+                messageEl.className = 'error';
+                messageEl.style.display = 'block';
+            }
+             setTimeout(() => { messageEl.style.display = 'none'; }, 3000);
+        });
+    </script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentGrade = 'grade-8';
+
+            const toggleButton = document.getElementById('sidebar-toggle-btn');
+            const sidebar = document.getElementById('sidebar');
+            if (toggleButton && sidebar) {
+                toggleButton.addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+            }
+
+            const navLinks = document.querySelectorAll('.sidebar nav a, .user-menu a');
+            const contentPages = document.querySelectorAll('.content-page');
+            navLinks.forEach(link => {
+                if (link.dataset.target) {
+                    link.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        const targetId = link.dataset.target;
+                        const targetPage = document.getElementById(targetId);
+                        contentPages.forEach(page => page.classList.remove('active'));
+                        document.querySelectorAll('.sidebar nav a.active').forEach(l => l.classList.remove('active'));
+                        
+                        if (targetPage) targetPage.classList.add('active');
+                        if (!link.closest('.user-menu')) { link.classList.add('active'); }
+                        
+                        if(link.dataset.subject) renderContent(link.dataset.subject);
+                        if(targetId === 'progress-content') renderProgress();
+                        if(targetId === 'profile-content') window.loadUserProfile();
+                    });
+                }
+            });
+
+            const gradeDropdownToggle = document.getElementById('grade-dropdown-toggle');
+            const gradeDropdownMenu = document.getElementById('grade-dropdown-menu');
+            const gradeDropdownLinks = gradeDropdownMenu.querySelectorAll('a');
+            gradeDropdownToggle.addEventListener('click', () => gradeDropdownMenu.classList.toggle('show'));
+            
+            gradeDropdownLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentGrade = link.dataset.grade; 
+                    gradeDropdownToggle.querySelector('span').innerHTML = `<i class="fa-solid fa-layer-group"></i> ${link.textContent.trim()}`;
+                    gradeDropdownMenu.classList.remove('show');
+                    const activeSubjectLink = document.querySelector('.sidebar a.active[data-subject]');
+                    if(activeSubjectLink) renderContent(activeSubjectLink.dataset.subject);
+                });
+            });
+
+            const userMenuToggle = document.getElementById('user-menu-toggle');
+            const userDropdownMenu = document.getElementById('user-dropdown-menu');
+            if(userMenuToggle && userDropdownMenu) {
+                userMenuToggle.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    userDropdownMenu.classList.toggle('show');
+                });
+            }
+            
+            const homeCourseCards = document.querySelectorAll('#home-content .course-card');
+            homeCourseCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const subject = card.dataset.subject;
+                    if(subject) {
+                        const subjectLink = document.querySelector(`.sidebar a[data-subject="${subject}"]`);
+                        if(subjectLink) subjectLink.click();
+                    }
+                });
+            });
+
+            const lightModeBtn = document.getElementById('light-mode-btn');
+            const darkModeBtn = document.getElementById('dark-mode-btn');
+            
+            const setTheme = (theme) => {
+                if (theme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    lightModeBtn.classList.remove('active');
+                    darkModeBtn.classList.add('active');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    darkModeBtn.classList.remove('active');
+                    lightModeBtn.classList.add('active');
+                    localStorage.setItem('theme', 'light');
+                }
+            };
+
+            lightModeBtn.addEventListener('click', () => setTheme('light'));
+            darkModeBtn.addEventListener('click', () => setTheme('dark'));
+
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+
+            window.addEventListener('click', (event) => {
+                if (gradeDropdownMenu && !gradeDropdownToggle.contains(event.target) && !gradeDropdownMenu.contains(event.target)) {
+                    gradeDropdownMenu.classList.remove('show');
+                }
+                if (userDropdownMenu && userMenuToggle && !userMenuToggle.contains(event.target) && !userDropdownMenu.contains(event.target)) {
+                    userDropdownMenu.classList.remove('show');
+                }
+            });
+
+            function renderContent(subject) {
+                const gridId = `${subject}-grid`;
+                const grid = document.getElementById(gridId);
+                if (!grid) { console.error(`Error: Content grid with id '${gridId}' not found.`); return; }
+                grid.innerHTML = '';
+                const contentData = allContent[currentGrade]?.[subject];
+                if (contentData && contentData.length > 0) {
+                    contentData.forEach(item => {
+                        const card = `<div class="content-card"><div class="icon">${getIconForType(item.type)}</div><div class="info"><h3>${item.title}</h3><p style="text-transform: capitalize;">${item.type}</p></div></div>`;
+                        grid.innerHTML += card;
+                    });
+                } else {
+                    grid.innerHTML = '<p>No content available for this grade and subject.</p>';
+                }
+            }
+            
+            function renderProgress() {
+                const grid = document.getElementById('subject-progress-grid');
+                const overallPercentEl = document.getElementById('overall-progress-percent');
+                const overallCircleFg = document.getElementById('overall-progress-fg');
+                if(!grid || !overallPercentEl || !overallCircleFg) return;
+                
+                grid.innerHTML = '';
+                let totalCompleted = 0; let totalLessons = 0;
+                for (const subject in userProgress) {
+                    const data = userProgress[subject];
+                    const percentage = Math.round((data.lessonsCompleted / data.totalLessons) * 100);
+                    totalCompleted += data.lessonsCompleted;
+                    totalLessons += data.totalLessons;
+                    const card = `<div class="progress-card"><h3>${subject.charAt(0).toUpperCase() + subject.slice(1)}</h3><p class="stat">Completed: <span>${data.lessonsCompleted} / ${data.totalLessons}</span></p><p class="stat">Time Spent: <span>${data.timeSpent}</span></p><div class="linear-progress"><div style="width: ${percentage}%;"></div></div></div>`;
+                    grid.innerHTML += card;
+                }
+                const overallPercentage = Math.round((totalCompleted / totalLessons) * 100);
+                overallPercentEl.textContent = `${overallPercentage}%`;
+                const radius = overallCircleFg.r.baseVal.value;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (overallPercentage / 100) * circumference;
+                overallCircleFg.style.strokeDasharray = circumference;
+                overallCircleFg.style.strokeDashoffset = offset;
+            }
+
+            function getIconForType(type) {
+                switch (type) {
+                    case 'video': return '<i class="fa-solid fa-play-circle"></i>';
+                    case 'quiz': return '<i class="fa-solid fa-question-circle"></i>';
+                    case 'pdf': return '<i class="fa-solid fa-file-pdf"></i>';
+                    case 'interactive': return '<i class="fa-solid fa-gamepad"></i>';
+                    default: return '<i class="fa-solid fa-book-open"></i>';
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
+
